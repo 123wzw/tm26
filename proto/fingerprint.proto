@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package fingerprint;
+
+option go_package = "github.com/audio-fingerprint/proto;fingerprint";
+
+service FingerprintService {
+  rpc QuerySimilarAudios(QuerySimilarRequest) returns (QuerySimilarResponse);
+  rpc GetAudioFingerprint(GetFingerprintRequest) returns (GetFingerprintResponse);
+  rpc GetAudioStatus(GetStatusRequest) returns (GetStatusResponse);
+}
+
+message QuerySimilarRequest {
+  repeated uint32 fingerprint = 1;
+  double threshold = 2;
+  int32 limit = 3;
+}
+
+message QuerySimilarResponse {
+  repeated SimilarAudio results = 1;
+  bool from_cache = 2;
+}
+
+message MatchSegment {
+  int32 query_start = 1;
+  int32 query_end = 2;
+  int32 target_start = 3;
+  int32 target_end = 4;
+  double similarity = 5;
+}
+
+message SimilarAudio {
+  string audio_id = 1;
+  string filename = 2;
+  double similarity = 3;
+  int64 created_at = 4;
+  double query_duration = 5;
+  double target_duration = 6;
+  repeated MatchSegment segments = 7;
+  repeated uint32 query_fingerprint_preview = 8;
+  repeated uint32 target_fingerprint_preview = 9;
+}
+
+message GetFingerprintRequest {
+  string audio_id = 1;
+}
+
+message GetFingerprintResponse {
+  string audio_id = 1;
+  repeated uint32 fingerprint = 2;
+  int64 created_at = 3;
+}
+
+message GetStatusRequest {
+  string audio_id = 1;
+}
+
+message GetStatusResponse {
+  string audio_id = 1;
+  string status = 2;
+  string error_message = 3;
+  int64 created_at = 4;
+  int64 processed_at = 5;
+}
